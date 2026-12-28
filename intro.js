@@ -21,17 +21,21 @@ function measureLogoSpace(){
 }
 const sizeWatcher=new ResizeObserver(()=>{resize();measureLogoSpace();});sizeWatcher.observe($('stage'));
 new ResizeObserver(measureLogoSpace).observe($('trainer'));resize();
-// Keep even the thickest beat pulse inside its own band above the artwork.
-function topRaster(t,beat,logoY,scale){
- const y0=2, safe=Math.min(logoY-6*scale-2,y0+27),height=safe-y0;
- if(height<6)return;
- const pal=[[6,14,3],[2,10,7],[5,13,3]], lane=height/pal.length;
+// Layer flips only at the turnarounds; light foreground passes keep the tag readable.
+function sweepRaster(t,beat,limit,front){
+ const pal=[[6,14,3],[2,10,7],[5,13,3]], speed=[.32,.27,.39];
+ if(limit<12)return;
+ g.save();
+ g.globalAlpha=front?.23+.14*beat:.78+.20*beat;
  for(let i=0;i<pal.length;i++){
-  const layers=lane>=3?3:2,thick=Math.min(1+Math.floor(beat*1.65),Math.floor(lane/layers));
-  const wave=.5+.5*Math.sin(t*1.6+i*1.3);
-  const y=y0+i*lane+(lane-layers*thick)*wave;
-  for(let r=0;r<layers;r++)fill(0,y+r*thick,W,thick,pal[i][r]);
+  const p=mod(t*speed[i]+.67*i,2),returning=p>=1;
+  if((returning!==(i%2===1))!==front)continue;
+  const u=returning?2-p:p;
+  const wave=u*u*(3-2*u);
+  const thick=front?1:1+Math.floor(beat*1.65),start=2+wave*(limit-3*thick-4);
+  for(let r=0;r<3;r++)fill(0,start+r*thick,W,thick,pal[i][r]);
  }
+ g.restore();
 }
 // Original wildstyle outlines, drawn for this logo, not traced from the reference.
 const wild={
@@ -83,9 +87,10 @@ function pixels(t,beat){
  const showCaption=cap>=110,captionSpace=showCaption?31:0;
  const top=Math.max(22,Math.min(39,cap*.145));
  const s=Math.max(.05,Math.min(1.75,(W-24)/256,(cap-top-captionSpace)/128));
- topRaster(t,beat,top,s);
+ sweepRaster(t,beat,cap,false);
  const y=top;
  wildRow('FORENS1C',y,s,t);wildRow('& CURSOR',y+s*60,s*.94,t+.12);
+ sweepRaster(t,beat,cap,true);
  if(showCaption){
   center('REALITY // PRELOAD',y+s*124+2,1,1);
   center('RELEASE 27XP72',y+s*124+12,1,7);
