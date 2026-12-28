@@ -1,5 +1,7 @@
-# REALITY // PRELOAD
+# REALITY // PRELOAD — Deluxe
 
-C64-style browser cracktro. Cracked by Automan & Cursor.
+[Open the cracktro](https://forens1c.github.io/reality-preload/) · Cracked by Automan & Cursor.
 
-Space or LOAD starts the intro sequence. After the patch message, press ~ (or tap ~ KONSOLE). Original synthesized chiptune; tap once if autoplay is blocked.
+A browser-native C64 tribute: Turbo Loader, drawn pixels on a 16-color palette, border sprites, mirrored DYCP scrolltext, a three-layer starfield, bass-driven rasterbars, and two original synthesized loops. This is a fictional cracktro, not a C64 binary or console emulator.
+
+Space or LOAD boots the disk. After the patch message, use the trainer or open the fictional console with ~. Sound and picture motion are individually switchable. Touch devices can use the on-screen controls. The intro hides a second side.
