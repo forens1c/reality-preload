@@ -16,6 +16,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,6.6vw,2.7rem);line-height:1.04;color
 button{font:inherit;min-height:42px;padding:5px 9px;border:1px solid #a798eb;color:#fff;background:#352660;cursor:pointer;font-size:.83rem}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}.primary{background:#edf171;color:#211545;border-color:#fff1b1}button[aria-pressed=true]:not(.primary){border-color:#a9d57d}
 .console{background:#071711;color:#a9d57d;border-color:#70a4b2}.console h2{color:#a9d57d}.row{display:flex;align-items:center;gap:6px}.row h2{flex:1}.console pre{font:inherit;margin:.5em 0;white-space:pre-wrap}input{width:100%;min-width:0;background:#040d09;color:#fff;border:1px solid #70a4b2;font:inherit;padding:.45em;min-height:39px}#reply{font-size:.82rem;margin-top:8px;min-height:1em}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:500px){.trainer{max-height:74%;margin-bottom:28px}.choices button{min-height:27px}.panel{padding:10px 12px}.controls button{min-height:36px}}@media(prefers-reduced-motion:reduce){.crt{opacity:.2}}
+.trainer{max-height:min(67%,max(75px,calc(100% - 118px)))}
 </style></head>
 <body><main><div class="stage" id="stage">
 <canvas id="screen" aria-hidden="true"></canvas><div class="crt" aria-hidden="true"></div>
@@ -24,4 +25,4 @@ button{font:inherit;min-height:42px;padding:5px 9px;border:1px solid #a798eb;col
 <section class="panel console" id="console" hidden><div class="row"><h2>~ REALITY CONSOLE</h2><button id="close" aria-label="Konsole schließen">×</button></div><pre id="values"></pre><form id="cmdForm" class="row"><label for="command">&gt;</label><input id="command" aria-label="Konsolenbefehl" placeholder="help" autocapitalize="off" autocomplete="off" spellcheck="false"><button>OK</button></form><p id="reply" role="status"></p></section>
 <div class="sr" id="status" role="status"></div>
 </div><nav class="controls" aria-label="Cracktro Steuerung"><button id="trainerBtn" class="primary" hidden>TRAINER AUS</button><button id="sound" aria-pressed="false">SOUND BEREIT</button><button id="full">VOLLBILD</button><button id="motion" aria-pressed="false">BILD PAUSE</button><button id="tilde" hidden aria-expanded="false" aria-controls="console">~ KONSOLE</button></nav>
-</main><script src="sid.js?v=pal2" defer></script><script src="intro.js?v=wildstyle-2" defer></script></body></html>
+</main><script src="sid.js?v=pal2" defer></script><script src="intro.js?v=wildstyle-3" defer></script></body></html>

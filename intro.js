@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), cv=$('screen'), g=cv.getContext('2d',{a
 const P=['#000000','#ffffff','#68372b','#70a4b2','#6f3d86','#588d43','#352879','#b8c76f','#6f4f25','#433900','#9a6759','#444444','#6c6c6c','#9ad284','#6c5eb5','#959595'];
 // Hand-drawn 5x7 pixel alphabet, one 5-bit mask per scanline.
 const F={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,18,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,6,8,16,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],'&':[12,18,20,8,21,18,13],'/':[1,1,2,4,8,16,16],':':[0,4,4,0,4,4,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,4,8],'+':[0,4,4,31,4,4,0],'-':[0,0,0,31,0,0,0],'~':[0,0,0,9,22,0,0],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],' ':[0,0,0,0,0,0,0]};
-const lines=' +++ Greetz to all you lamers, peace! +++ CRACKED BY FORENS1C & CURSOR +++ NO RETAKES SINCE 1987 +++ REALITY.PRG VERIFIED +++ ';
+const lines=' +++ Greetz to all you lamers, peace! +++ CRACKED BY FORENS1C & CURSOR +++ NO RETAKES SINCE 1980 +++ REALITY.PRG VERIFIED +++ ';
 let W=320,H=210,phase='ready', turboFrom=0, introFrom=0, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, frozen=0, pauseFrom=performance.now(), motionOffset=0;
 const stars=Array.from({length:105},(_,i)=>[(i*71+i*i*17)%997/997,(i*193+i*i*29)%991/991,i%3]);
 const mod=(n,d)=>(n%d+d)%d;
@@ -12,7 +12,15 @@ function glyph(ch,x,y,s,c,flip=false){const bits=F[ch.toUpperCase()]||F[' '];for
 function word(str,x,y,s,c){for(let i=0;i<str.length;i++)glyph(str[i],x+i*6*s,y,s,c);}
 function center(str,y,s,c){word(str,(W-(str.length*6-1)*s)/2,y,s,c);}
 function resize(){const {width,height}=cv.getBoundingClientRect();const block=Math.max(1.3,Math.min(width/248,height/192,3.8));W=Math.max(146,Math.round(width/block));H=Math.max(130,Math.round(height/block));cv.width=W;cv.height=H;}
-new ResizeObserver(resize).observe($('stage'));resize();
+let logoLimit=null;
+function measureLogoSpace(){
+ const panel=$('trainer');
+ if(panel.hidden){logoLimit=null;return;}
+ const c=cv.getBoundingClientRect(),p=panel.getBoundingClientRect();
+ logoLimit=c.height>0?Math.max(0,(p.top-c.top)*H/c.height-4):null;
+}
+const sizeWatcher=new ResizeObserver(()=>{resize();measureLogoSpace();});sizeWatcher.observe($('stage'));
+new ResizeObserver(measureLogoSpace).observe($('trainer'));resize();
 function bars(t,beat,fore){
  const spans=[.25,.40,.56,.67];for(let n=0;n<4;n++){const orbit=Math.sin(t*.92+n*1.78);if((Math.cos(t*.92+n*1.78)>0)!==fore)continue;
  const y=H*(spans[n]+orbit*.14);const pal=[[6,14,3,14,6],[4,2,10,2,4],[6,14,12,14,6],[5,3,13,3,5]][n];
@@ -66,12 +74,18 @@ function pixels(t,beat){
  fill(0,0,W,H,6);fill(12,13,W-24,H-26,0);fill(14,15,W-28,1,14);
  for(const [x,y,z] of stars){const xx=mod(x*W-t*[5,11,23][z],W),yy=8+y*(H-16);fill(xx,yy,z===2?2:1,1,[6,14,3][z]);}
  bars(t,beat,false);
- const s=Math.min(1.75,(W-24)/256,(H-55)/155),y=Math.max(12,(H-155*s-33)*.46);
+ const normalScale=Math.min(1.75,(W-24)/256,(H-55)/155);
+ const showCaption=logoLimit===null||logoLimit>=110;
+ const captionSpace=showCaption?31:0;
+ const s=logoLimit===null?normalScale:Math.max(.05,Math.min(normalScale,(logoLimit-captionSpace-6)/128));
+ const y=logoLimit===null?Math.max(12,(H-155*s-33)*.46):Math.max(4,Math.min(H*.16,(logoLimit-128*s-captionSpace)*.5));
  wildRow('FORENS1C',y,s,t);wildRow('& CURSOR',y+s*60,s*.94,t+.12);
  bars(t,beat,true);
- center('REALITY // PRELOAD',y+s*124+2,1,1);
- center('RELEASE 27XP72',y+s*124+12,1,7);
- if(state.money==='on')center('CREDITS 999999',y+s*124+22,1,3);
+ if(showCaption){
+  center('REALITY // PRELOAD',y+s*124+2,1,1);
+  center('RELEASE 27XP72',y+s*124+12,1,7);
+  if(state.money==='on')center('CREDITS 999999',y+s*124+22,1,3);
+ }
  for(let i=0;i<3;i++){const bx=mod(i*W/3+t*(22-i*3),W),by=state.noclip?mod(t*(11+i*3)+i*H/3,H+12)-6:H*.75+Math.sin(t*2+i*2)*8;glyph('~',bx,by,2,[7,3,13][i]);}
  const f=H-24;fill(0,f-14,W,35,0);fill(0,f-15,W,2,14);fill(0,H-4,W,1,6);
  const stride=12,scroll=t*48,offset=mod(scroll,stride), first=Math.floor(scroll/stride);
@@ -111,7 +125,7 @@ let patchTimer;function message(s){$('status').textContent=s;}
 function launch(){if(phase!=='ready')return;unlock();phase='turbo';turboFrom=performance.now();$('loadNow').hidden=true;$('meter').hidden=false;$('pct').textContent='0%';message('Lädt.');}
 function updateButtons(){
  const active=phase==='patched'||phase==='show',patch=phase==='patched',open=!consolePanel.hidden;
- tbtn.hidden=!patch;trainerBtn.hidden=!patch||open;trainerBtn.textContent=trainer.hidden?'TRAINER AN':'TRAINER AUS';
+ tbtn.hidden=!patch;trainerBtn.hidden=!patch||open;trainerBtn.textContent=trainer.hidden?'TRAINER AN':'TRAINER AUS';measureLogoSpace();
 }
 function enterIntro(now){phase='show';introFrom=reduced?frozen:now-motionOffset;$('boot').hidden=true;syncMusic();message('Cracked by forens1c und Cursor.');updateButtons();patchTimer=setTimeout(()=>{if(phase==='show')showPatch();},4300);}
 function showPatch(){clearTimeout(patchTimer);phase='patched';trainer.hidden=false;updateButtons();message('Cracked: 0x0EAF patched. Have fun.');}
