@@ -53,7 +53,6 @@ function tick(now){
 }
 // Original note sequences, chip-like pulse/triangle/noise, no samples or external assets.
 const motifs=[[76,0,79,81,0,79,76,0,74,76,0,72,0,74,76,0],[77,0,81,84,0,81,79,0,76,77,0,74,0,76,77,0],[72,0,76,79,0,76,74,0,72,74,0,67,0,71,72,0],[74,0,77,81,0,77,76,0,74,77,0,83,0,81,79,0],[76,0,79,84,0,83,79,0,76,81,0,79,0,76,74,0],[77,0,81,86,0,84,81,0,79,81,0,77,0,76,74,0],[76,0,79,84,0,86,84,0,79,76,0,74,0,72,71,0],[74,0,77,81,0,79,77,0,76,74,0,71,0,74,79,0]];
-const roots=[45,41,48,43], harmonies=[[57,60,64,69],[53,57,60,65],[60,64,67,72],[55,59,62,67]];
 let ctx,mix,sweep,noise,bus,timer,next,step,epoch,beatLen=.4,soundWanted=true,selected=null;
 let unlockId=0;
 function setup(){
@@ -65,14 +64,73 @@ function voice(t,n,type,d,v,end){const o=ctx.createOscillator(),a=ctx.createGain
 function hat(t,d,v){const s=ctx.createBufferSource(),a=ctx.createGain(),h=ctx.createBiquadFilter();s.buffer=noise;h.type='highpass';h.frequency.value=1600;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(h);h.connect(a);a.connect(bus);s.start(t);s.stop(t+d);}
 const song=()=>phase==='show'||phase==='patched'?'main':null;
 function audioBeat(now){if(reduced)return 0;const b=selected==='main'&&ctx?.state==='running'?(ctx.currentTime-epoch)/beatLen:((now-introFrom)/1000)/.4;return Math.pow(1-mod(b,1),2.6);}
+// Reality Transmission: original 64-bar score at 150 BPM (102.4 s).
+// 8-bar sections: signal, theme, countertheme, break, climb, reprise, solo, return.
+// Notes in the later sections are intervals above the current bass root + two octaves.
+const riffs={
+ counter:[
+  [0,7,0,9,12,0,10,7,5,0,3,5,7,0,0,0],
+  [0,5,0,7,11,0,7,5,4,0,7,0,12,11,7,0],
+  [12,0,0,7,10,0,8,7,5,0,3,0,7,8,10,0],
+  [0,7,8,0,11,0,12,0,14,12,11,7,5,0,0,0]
+ ],
+ break:[
+  [12,0,0,0,0,0,0,7,0,0,0,0,3,0,0,0],
+  [3,0,0,0,0,0,0,5,0,0,0,0,7,0,0,0],
+  [15,0,0,0,0,0,0,12,0,0,0,0,7,0,0,0],
+  [11,0,0,0,12,0,0,0,14,0,0,0,7,0,11,0]
+ ],
+ climb:[
+  [3,0,5,7,0,8,10,0,12,0,10,8,7,0,5,0],
+  [4,0,7,9,0,11,12,0,16,0,14,12,11,7,0,0],
+  [7,0,0,10,12,0,15,12,10,8,0,7,10,0,8,7],
+  [7,8,0,11,12,0,14,15,14,0,12,11,7,0,5,0]
+ ],
+ solo:[
+  [12,15,17,0,19,17,15,12,10,12,0,7,8,10,12,0],
+  [16,14,12,0,11,12,14,16,19,0,16,14,12,0,9,7],
+  [7,10,12,15,0,17,15,12,10,0,7,8,10,7,5,0],
+  [7,11,12,14,15,0,14,11,12,14,12,11,7,5,4,0]
+ ]
+};
+const parts=[
+ {r:[45,41,48,43,45,41,48,43],q:['m','M','M','M','m','M','M','M']},
+ {r:[45,41,48,43,45,41,48,43],q:['m','M','M','M','m','M','M','M']},
+ {r:[45,40,41,40,45,43,41,40],q:['m','M','M','M','m','M','M','M']},
+ {r:[41,43,45,40,41,43,45,40],q:['M','M','m','M','M','M','m','M']},
+ {r:[50,41,45,40,50,43,45,40],q:['m','M','m','M','m','M','m','M']},
+ {r:[45,41,48,43,45,41,48,43],q:['m','M','M','M','m','M','M','M']},
+ {r:[50,43,45,40,50,43,45,40],q:['m','M','m','M','m','M','m','M']},
+ {r:[45,41,48,43,50,41,45,40],q:['m','M','M','M','m','M','m','M']}
+];
+const SID_BARS=64;
 function playStep(t,j){
- const ts=beatLen/4,p=j%16,ms=motifs,b=Math.floor(j/16)%ms.length,which=b%4,n=ms[b][p],r=roots[which],ch=harmonies[which];
- if(p%2===0)sweep.frequency.setTargetAtTime(1150+2450*(.5+.5*Math.sin(j/16*Math.PI/2)),t,.048);
- if(n)voice(t,n,'square',ts*(p===0?1.75:1.28),.105);
- for(let k=0;k<2;k++)voice(t+k*ts/2,ch[(p*2+k+(p>>2))%ch.length]+(p%8===7?12:0),'square',ts*.40,k?.025:.043);
- if([0,2,4,7,8,10,12,15].includes(p))voice(t,r+([7,15].includes(p)?12:0),'triangle',ts*1.72,.26);
- if(p%4===0)voice(t,42,'sine',.10,.37,47);
- if(p===4||p===12)hat(t,.079,.102);else if(p%2===0)hat(t,.029,.035);
+ const ts=beatLen/4,p=j%16,bar=Math.floor(j/16)%SID_BARS,part=bar>>3,b=bar%8;
+ const r=parts[part].r[b],major=parts[part].q[b]==='M',third=major?4:3;
+ const ch=[r+12,r+12+third,r+19,r+24];
+ let n=0, len=1.25, lvl=.1;
+ switch(part){
+  case 0: if(b>=4&&[0,4,8,11,14].includes(p)){n=motifs[b][p];len=2.15;}break;
+  case 1: n=motifs[b][p];break;
+  case 2: {const d=riffs.counter[b%4][p];n=d?r+24+d:0;len=1.6;break;}
+  case 3: {const d=riffs.break[b%4][p];n=d?r+24+d:0;len=3.45;lvl=.081;break;}
+  case 4: {const d=riffs.climb[b%4][p];n=d?r+24+d:0;len=1.5;break;}
+  case 5: n=motifs[b][p];if(n&&b>=4&&[4,10,12,14].includes(p)&&n<79)n+=12;len=1.53;break;
+  case 6: {const d=riffs.solo[b%4][p];n=d?r+24+d:0;len=1.08;lvl=.092;break;}
+  case 7: if(b<4)n=motifs[b][p];else if([0,5,10,14].includes(p)&&!(b===7&&p===14)){n=ch[(p+1)%4]+12;len=2.8;}break;
+ }
+ if(p%2===0){const tide=Math.sin((p/16+b)*Math.PI/2),base=[1250,2200,2400,920,2550,2800,2500,1450][part];sweep.frequency.setTargetAtTime(base+700*tide,t,.042);}
+ if(n)voice(t,n,part===3?'triangle':'square',ts*len,lvl*(p===0?1.18:1));
+ const patterns=[[0,1,2,1,0,2,3,2],[0,2,1,3,2,1,0,2],[3,1,2,0,1,3,2,1],[0,2,3,1],[0,1,2,3,1,2,3,2],[0,2,1,3,2,1,3,2],[3,2,1,0,1,2,3,2],[0,2,1,3]];
+ const a=patterns[part], thin=part===3||(part===7&&b>4);
+ if(!thin||p%2===0)for(let k=0;k<(thin?1:2);k++){
+  const pitch=ch[a[(p*2+k+(p>>2))%a.length]]+(part===4&&p>=8?12:0);
+  voice(t+k*ts/2,pitch,'square',ts*(thin?1.16:.38),thin?.028:k?.03:.041);
+ }
+ const bass=part===3?[0,7,12]:part===6?[0,3,6,8,11,14]:part===7&&b>5?[0,8]:[0,2,4,7,8,10,12,15];
+ if(bass.includes(p))voice(t,r+([7,15].includes(p)?12:p===11?7:0),'triangle',ts*(thin?2.45:1.75),thin?.19:.25);
+ if(p%4===0&&(!thin||p%8===0))voice(t,42,'sine',.10,thin?.19:.33,47);
+ if((p===4||p===12)&&!thin)hat(t,.079,.094);else if(p%2===0&&(part!==3||p%4===0))hat(t,.027,thin?.019:.031);
 }
 function sched(){if(!selected)return;const now=ctx.currentTime;if(next<now-.06){const k=Math.max(step,Math.ceil((now+.015-epoch)/(beatLen/4)));step=k;next=epoch+k*(beatLen/4);}while(next<now+.12){playStep(next,step++);next+=beatLen/4;}}
 function paintAudio(){$('sound').textContent=selected?'SOUND AUS':soundWanted?'SOUND AUTO':'SOUND AN';$('sound').setAttribute('aria-pressed',String(soundWanted));}
