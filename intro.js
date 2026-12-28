@@ -21,10 +21,16 @@ function measureLogoSpace(){
 }
 const sizeWatcher=new ResizeObserver(()=>{resize();measureLogoSpace();});sizeWatcher.observe($('stage'));
 new ResizeObserver(measureLogoSpace).observe($('trainer'));resize();
-function bars(t,beat,fore){
- const spans=[.25,.40,.56,.67];for(let n=0;n<4;n++){const orbit=Math.sin(t*.92+n*1.78);if((Math.cos(t*.92+n*1.78)>0)!==fore)continue;
- const y=H*(spans[n]+orbit*.14);const pal=[[6,14,3,14,6],[4,2,10,2,4],[6,14,12,14,6],[5,3,13,3,5]][n];
- const fat=1+Math.floor(beat*2);for(let r=0;r<5;r++)fill(0,y+r*fat,W,fat,fore&&r===2?pal[1]:pal[r]);
+// Keep even the thickest beat pulse inside its own band above the artwork.
+function topRaster(t,beat,logoY,scale){
+ const y0=2, safe=Math.min(logoY-6*scale-2,y0+27),height=safe-y0;
+ if(height<6)return;
+ const pal=[[6,14,3],[2,10,7],[5,13,3]], lane=height/pal.length;
+ for(let i=0;i<pal.length;i++){
+  const layers=lane>=3?3:2,thick=Math.min(1+Math.floor(beat*1.65),Math.floor(lane/layers));
+  const wave=.5+.5*Math.sin(t*1.6+i*1.3);
+  const y=y0+i*lane+(lane-layers*thick)*wave;
+  for(let r=0;r<layers;r++)fill(0,y+r*thick,W,thick,pal[i][r]);
  }
 }
 // Original wildstyle outlines, drawn for this logo, not traced from the reference.
@@ -73,14 +79,13 @@ function wildRow(label,y,s,t){
 function pixels(t,beat){
  fill(0,0,W,H,6);fill(12,13,W-24,H-26,0);fill(14,15,W-28,1,14);
  for(const [x,y,z] of stars){const xx=mod(x*W-t*[5,11,23][z],W),yy=8+y*(H-16);fill(xx,yy,z===2?2:1,1,[6,14,3][z]);}
- bars(t,beat,false);
- const normalScale=Math.min(1.75,(W-24)/256,(H-55)/155);
- const showCaption=logoLimit===null||logoLimit>=110;
- const captionSpace=showCaption?31:0;
- const s=logoLimit===null?normalScale:Math.max(.05,Math.min(normalScale,(logoLimit-captionSpace-6)/128));
- const y=logoLimit===null?Math.max(12,(H-155*s-33)*.46):Math.max(4,Math.min(H*.16,(logoLimit-128*s-captionSpace)*.5));
+ const cap=Math.min(logoLimit??Infinity,H-40);
+ const showCaption=cap>=110,captionSpace=showCaption?31:0;
+ const top=Math.max(22,Math.min(39,cap*.145));
+ const s=Math.max(.05,Math.min(1.75,(W-24)/256,(cap-top-captionSpace)/128));
+ topRaster(t,beat,top,s);
+ const y=top;
  wildRow('FORENS1C',y,s,t);wildRow('& CURSOR',y+s*60,s*.94,t+.12);
- bars(t,beat,true);
  if(showCaption){
   center('REALITY // PRELOAD',y+s*124+2,1,1);
   center('RELEASE 27XP72',y+s*124+12,1,7);
