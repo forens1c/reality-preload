@@ -1,6 +1,6 @@
 # REALITY // PRELOAD — Deluxe
 
-[Open the cracktro](https://forens1c.github.io/reality-preload/) · Cracked by Automan & Cursor.
+[Open the cracktro](https://forens1c.github.io/reality-preload/) · Cracked by fotens1c & Cursor.
 
 A browser-native C64 tribute: Turbo Loader, drawn pixels on a 16-color palette, border sprites, mirrored DYCP scrolltext, a three-layer starfield, bass-driven rasterbars, and an original PAL chip tune, *Reality Transmission / PAL Cut*. This is a fictional cracktro, not a C64 binary or console emulator.
 

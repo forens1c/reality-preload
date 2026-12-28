@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), cv=$('screen'), g=cv.getContext('2d',{a
 const P=['#000000','#ffffff','#68372b','#70a4b2','#6f3d86','#588d43','#352879','#b8c76f','#6f4f25','#433900','#9a6759','#444444','#6c6c6c','#9ad284','#6c5eb5','#959595'];
 // Hand-drawn 5x7 pixel alphabet, one 5-bit mask per scanline.
 const F={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,18,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,6,8,16,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],'&':[12,18,20,8,21,18,13],'/':[1,1,2,4,8,16,16],':':[0,4,4,0,4,4,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,4,8],'+':[0,4,4,31,4,4,0],'-':[0,0,0,31,0,0,0],'~':[0,0,0,9,22,0,0],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],' ':[0,0,0,0,0,0,0]};
-const lines=' +++ Greetz to all you lamers, peace! +++ CRACKED BY AUTOMAN & CURSOR +++ NO RETAKES SINCE 1987 +++ REALITY.PRG VERIFIED +++ ';
+const lines=' +++ Greetz to all you lamers, peace! +++ CRACKED BY FOTENS1C & CURSOR +++ NO RETAKES SINCE 1987 +++ REALITY.PRG VERIFIED +++ ';
 let W=320,H=210,phase='ready', turboFrom=0, introFrom=0, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, frozen=0, pauseFrom=performance.now(), motionOffset=0;
 const stars=Array.from({length:105},(_,i)=>[(i*71+i*i*17)%997/997,(i*193+i*i*29)%991/991,i%3]);
 const mod=(n,d)=>(n%d+d)%d;
@@ -19,18 +19,59 @@ function bars(t,beat,fore){
  const fat=1+Math.floor(beat*2);for(let r=0;r<5;r++)fill(0,y+r*fat,W,fat,fore&&r===2?pal[1]:pal[r]);
  }
 }
+// Original wildstyle outlines, drawn for this logo, not traced from the reference.
+const wild={
+ F:[[[1,11],[9,9],[30,1],[32,13],[25,19],[15,19],[16,23],[27,19],[26,31],[15,34],[13,50],[0,54],[4,32]],[]],
+ O:[[[2,15],[11,4],[25,3],[34,13],[31,39],[22,52],[8,48],[-1,39]],[[[11,21],[14,34],[20,35],[23,18],[16,17]]]],
+ T:[[[0,11],[6,1],[34,5],[29,18],[20,17],[18,33],[22,46],[9,54],[6,43],[10,17],[0,22]],[]],
+ E:[[[1,12],[12,7],[31,1],[33,13],[26,18],[16,18],[15,23],[26,19],[25,30],[14,34],[13,39],[33,33],[29,45],[8,49],[0,55],[1,36]],[]],
+ N:[[[0,52],[3,12],[14,4],[22,25],[24,7],[36,1],[33,44],[23,54],[14,33],[12,47]],[]],
+ S:[[[1,13],[14,3],[33,5],[32,16],[22,21],[21,15],[13,17],[12,22],[26,24],[31,30],[27,45],[17,52],[-2,49],[0,37],[9,32],[8,40],[17,41],[20,35],[6,33],[-1,27]],[]],
+ '1':[[[1,16],[16,3],[24,2],[22,39],[30,36],[28,49],[5,54],[3,44],[11,41],[12,20],[2,27]],[]],
+ C:[[[2,12],[12,4],[31,3],[34,13],[24,22],[23,15],[15,17],[11,27],[12,36],[17,39],[33,32],[29,45],[19,53],[6,48],[-1,37]],[]],
+ U:[[[0,10],[13,3],[11,33],[15,39],[21,38],[23,10],[36,2],[32,41],[25,51],[14,54],[4,47],[-1,36]],[]],
+ R:[[[1,11],[13,6],[27,2],[34,10],[31,24],[23,30],[37,44],[26,54],[14,38],[12,49],[-1,54]],[[[13,17],[13,25],[22,21],[23,15]]]],
+ '&':[[[4,14],[12,4],[25,5],[28,15],[23,23],[20,26],[24,30],[32,22],[36,31],[30,37],[37,43],[28,53],[20,45],[12,51],[1,47],[-1,36],[4,27],[7,24]],[[[13,13],[17,16],[13,20],[11,17]],[[9,33],[7,38],[12,41],[16,37]]]]
+};
+const skew=[-.14,.05,-.10,.06,-.13,.08,-.14,.085], hop=[2,-3,3,-2,0,-3,3,-2];
+function wildPath(ch,x,y,i,dx=0,dy=0){
+ const [edge,holes]=wild[ch];const q=skew[i%skew.length];g.beginPath();
+ for(const path of [edge,...holes]){for(let v=0;v<path.length;v++){const [px,py]=path[v];const X=x+px+q*(py-25)+dx,Y=y+py+dy;v?g.lineTo(X,Y):g.moveTo(X,Y);}g.closePath();}
+}
+function wildRow(label,y,s,t){
+ const widths=[31,30,31,31,33,30,27,32];let span=0;
+ const letters=[...label].map((ch,i)=>{const a={ch,i,x:span,y:hop[i%8]};span+=ch===' '?15:widths[i%8];return a;}).filter(a=>a.ch!==' ');
+ g.save();g.translate((W-(span+2)*s)/2,y);g.scale(s,s);g.lineJoin='bevel';g.lineCap='square';
+ const path=(a,dx,dy)=>wildPath(a.ch,a.x,a.y,a.i,dx,dy);
+ const paint=(fill,stroke,width)=>{g.fillStyle=fill;g.fill('evenodd');if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}};
+ for(const a of letters){path(a,7,10);paint('#230626','#a8f333',4.2);}
+ for(const a of letters){path(a,0,0);paint('#632a54','#a8f333',4.2);}
+ for(let k=9;k>=2;k-=1){
+  const c=['#47102c','#52102d','#67132d','#7c172f','#8a2338','#921d34','#79132e','#3a0926'][9-k];
+  for(const a of letters){path(a,k*.76,k*1.08);paint(c,null,0);}
+ }
+ const grad=g.createLinearGradient(0,-3,0,54);
+ const v=Math.sin(t*2.1)*.025;
+ if(state.god){grad.addColorStop(0,'#ffb1d5');grad.addColorStop(.24,'#ed72ad');grad.addColorStop(.58+v,'#d94d80');grad.addColorStop(.83,'#fa7153');grad.addColorStop(1,'#ffb52e');}
+ else{grad.addColorStop(0,'#eaa5ce');grad.addColorStop(.62,'#a64971');grad.addColorStop(1,'#d96746');}
+ for(const a of letters){path(a,0,0);paint(grad,'#290d35',1.8);
+  g.save();g.clip('evenodd');
+  g.fillStyle='rgba(255,214,238,.32)';g.fillRect(a.x+2,a.y+10,29,1.3);g.fillRect(a.x+7,a.y+16,16,1);
+  g.strokeStyle='#52dbc5';g.lineWidth=1.65;g.beginPath();g.moveTo(a.x+2,a.y+37);g.lineTo(a.x+14,a.y+30);g.stroke();
+  g.fillStyle='#ffbf4a';g.fillRect(a.x+23,a.y+33,2,6);g.restore();
+ }
+ g.restore();
+}
 function pixels(t,beat){
  fill(0,0,W,H,6);fill(12,13,W-24,H-26,0);fill(14,15,W-28,1,14);
  for(const [x,y,z] of stars){const xx=mod(x*W-t*[5,11,23][z],W),yy=8+y*(H-16);fill(xx,yy,z===2?2:1,1,[6,14,3][z]);}
  bars(t,beat,false);
- const y=Math.max(26,H*.28), s=Math.max(1,Math.min(5,Math.floor((W-14)/50),Math.floor(H/55)));
- const gradient=[1,7,10,4,14,3,13,3];const line=k=>state.god?gradient[mod(k-Math.floor(t*9),8)]:[3,14,14,6,6,14,14][k];
- center('CASA CAUSALIS PRESENTS',20,1,13);
- for(const [str,yy] of [['AUTOMAN',y],['& CURSOR',y+s*9]]){center(str,yy+2+s,s,0);center(str,yy+s,s,6);center(str,yy,s,line);}
+ const s=Math.min(1.75,(W-24)/256,(H-55)/155),y=Math.max(12,(H-155*s-33)*.46);
+ wildRow('FOTENS1C',y,s,t);wildRow('& CURSOR',y+s*60,s*.94,t+.12);
  bars(t,beat,true);
- center('REALITY // PRELOAD',y+s*18+1,1,1);
- center('RELEASE 27XP72',y+s*18+11,1,7);
- if(state.money==='on')center('CREDITS 999999',y+s*18+21,1,3);
+ center('REALITY // PRELOAD',y+s*124+2,1,1);
+ center('RELEASE 27XP72',y+s*124+12,1,7);
+ if(state.money==='on')center('CREDITS 999999',y+s*124+22,1,3);
  for(let i=0;i<3;i++){const bx=mod(i*W/3+t*(22-i*3),W),by=state.noclip?mod(t*(11+i*3)+i*H/3,H+12)-6:H*.75+Math.sin(t*2+i*2)*8;glyph('~',bx,by,2,[7,3,13][i]);}
  const f=H-24;fill(0,f-14,W,35,0);fill(0,f-15,W,2,14);fill(0,H-4,W,1,6);
  const stride=12,scroll=t*48,offset=mod(scroll,stride), first=Math.floor(scroll/stride);
@@ -72,7 +113,7 @@ function updateButtons(){
  const active=phase==='patched'||phase==='show',patch=phase==='patched',open=!consolePanel.hidden;
  tbtn.hidden=!patch;trainerBtn.hidden=!patch||open;trainerBtn.textContent=trainer.hidden?'TRAINER AN':'TRAINER AUS';
 }
-function enterIntro(now){phase='show';introFrom=reduced?frozen:now-motionOffset;$('boot').hidden=true;syncMusic();message('Cracked by Automan und Cursor.');updateButtons();patchTimer=setTimeout(()=>{if(phase==='show')showPatch();},4300);}
+function enterIntro(now){phase='show';introFrom=reduced?frozen:now-motionOffset;$('boot').hidden=true;syncMusic();message('Cracked by fotens1c und Cursor.');updateButtons();patchTimer=setTimeout(()=>{if(phase==='show')showPatch();},4300);}
 function showPatch(){clearTimeout(patchTimer);phase='patched';trainer.hidden=false;updateButtons();message('Cracked: 0x0EAF patched. Have fun.');}
 const flags={retakes:'No Retakes',money:'Money Hack',god:'God Mode',noclip:'Noclip'};
 function flag(id){return id==='money'?state.money==='on':!!state[id];}
