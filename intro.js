@@ -24,13 +24,14 @@ function pixels(t,beat){
  for(const [x,y,z] of stars){const xx=mod(x*W-t*[5,11,23][z],W),yy=8+y*(H-16);fill(xx,yy,z===2?2:1,1,[6,14,3][z]);}
  bars(t,beat,false);
  const y=Math.max(26,H*.28), s=Math.max(1,Math.min(5,Math.floor((W-14)/50),Math.floor(H/55)));
- const gradient=[1,7,10,4,14,3,13,3];const line=k=>gradient[mod(k-Math.floor(t*9),8)];
+ const gradient=[1,7,10,4,14,3,13,3];const line=k=>state.god?gradient[mod(k-Math.floor(t*9),8)]:[3,14,14,6,6,14,14][k];
  center('CASA CAUSALIS PRESENTS',20,1,13);
  for(const [str,yy] of [['AUTOMAN',y],['& CURSOR',y+s*9]]){center(str,yy+2+s,s,0);center(str,yy+s,s,6);center(str,yy,s,line);}
  bars(t,beat,true);
  center('REALITY // PRELOAD',y+s*18+1,1,1);
  center('RELEASE 27XP72',y+s*18+11,1,7);
- for(let i=0;i<3;i++){const bx=mod(i*W/3+t*(22-i*3),W),by=H*.75+Math.sin(t*2+i*2)*8;glyph('~',bx,by,2,[7,3,13][i]);}
+ if(state.money==='on')center('CREDITS 999999',y+s*18+21,1,3);
+ for(let i=0;i<3;i++){const bx=mod(i*W/3+t*(22-i*3),W),by=state.noclip?mod(t*(11+i*3)+i*H/3,H+12)-6:H*.75+Math.sin(t*2+i*2)*8;glyph('~',bx,by,2,[7,3,13][i]);}
  const f=H-24;fill(0,f-14,W,35,0);fill(0,f-15,W,2,14);fill(0,H-4,W,1,6);
  const stride=12,scroll=t*48,offset=mod(scroll,stride), first=Math.floor(scroll/stride);
  for(let i=-1;i<Math.ceil(W/stride)+1;i++){const k=i+first,x=i*stride-offset,dy=reduced?0:Math.round(Math.sin(k*.67+t*4)*4);const ch=lines[mod(k,lines.length)];glyph(ch,x,f-6+dy,2,7);glyph(ch,x,f+10-dy,2,14,true);}
@@ -88,7 +89,7 @@ function unlock(){
  }catch{ $('status').textContent='Audio nicht verfügbar.'; }
 }
 const trainer=$('trainer'),trainerBtn=$('trainerBtn'),consolePanel=$('console'),cmd=$('command'),tbtn=$('tilde');
-const state={cheats:1,god:1,money:'on',retakes:true};
+const state={cheats:1,god:1,money:'on',noclip:0,retakes:true};
 let patchTimer;function message(s){$('status').textContent=s;}
 function launch(){if(phase!=='ready')return;unlock();phase='turbo';turboFrom=performance.now();$('loadNow').hidden=true;$('meter').hidden=false;$('pct').textContent='0%';message('Lädt.');}
 function updateButtons(){
@@ -97,20 +98,23 @@ function updateButtons(){
 }
 function enterIntro(now){phase='show';introFrom=reduced?frozen:now-motionOffset;$('boot').hidden=true;syncMusic();message('Cracked by Automan und Cursor.');updateButtons();patchTimer=setTimeout(()=>{if(phase==='show')showPatch();},4300);}
 function showPatch(){clearTimeout(patchTimer);phase='patched';trainer.hidden=false;updateButtons();message('Cracked: 0x0EAF patched. Have fun.');}
-function renderFlags(){for(const id of ['retakes']){const on=state[id];$(id).setAttribute('aria-pressed',String(on));$(id).querySelector('b').textContent=on?'Y':'N';}}
-function toggleFlag(id){state[id]=!state[id];renderFlags();message('No Retakes '+(state[id]?'Y':'N'));}
-$('retakes').onclick=()=>toggleFlag('retakes');$('stock').onclick=()=>message('Stock Reality bleibt aus.');
+const flags={retakes:'No Retakes',money:'Money Hack',god:'God Mode',noclip:'Noclip'};
+function flag(id){return id==='money'?state.money==='on':!!state[id];}
+function renderFlags(){for(const id of Object.keys(flags)){const on=flag(id);$(id).setAttribute('aria-pressed',String(on));$(id).querySelector('b').textContent=on?'Y':'N';}}
+function toggleFlag(id){const on=!flag(id);state[id]=id==='money'?(on?'on':'off'):id==='retakes'?on:Number(on);renderFlags();message(flags[id]+' '+(on?'Y':'N'));}
+for(const id of Object.keys(flags))$(id).onclick=()=>toggleFlag(id);
+$('stock').onclick=()=>message('Stock Reality bleibt aus.');
 trainerBtn.onclick=()=>{trainer.hidden=!trainer.hidden;updateButtons();};
 let restoreTrainer=true;
-function values(){ $('values').textContent='sv_cheats '+state.cheats+'\nGod '+state.god+'\nMoney Hack '+state.money; }
+function values(){ $('values').textContent='sv_cheats '+state.cheats+'\nGod '+state.god+'\nMoney Hack '+state.money+'\nnoclip '+state.noclip; }
 function closeConsole(focus=true){if(consolePanel.hidden)return;consolePanel.hidden=true;tbtn.setAttribute('aria-expanded','false');trainer.hidden=!restoreTrainer||phase!=='patched';updateButtons();if(focus)tbtn.focus();}
 function showConsole(){if(phase!=='patched')return;if(!consolePanel.hidden){closeConsole();return;}restoreTrainer=!trainer.hidden;trainer.hidden=true;consolePanel.hidden=false;$('reply').textContent='TYPE HELP FOR COMMANDS.';tbtn.setAttribute('aria-expanded','true');values();updateButtons();}
 tbtn.onclick=showConsole;$('close').onclick=()=>closeConsole();
 $('cmdForm').onsubmit=e=>{e.preventDefault();const p=cmd.value.trim().toLowerCase().replace(/\s+/g,' ');cmd.value='';if(!p)return;let m;
- if(p==='help'){$('reply').textContent='sv_cheats 0/1 · god 0/1 · money hack on/off · exit';return;}
+ if(p==='help'){$('reply').textContent='sv_cheats 0/1 · god 0/1 · money hack on/off · noclip 0/1 · exit';return;}
  if(p==='exit'){closeConsole();return;}
- if(m=/^sv_cheats ([01])$/.exec(p))state.cheats=+m[1];else if(m=/^god ([01])$/.exec(p))state.god=+m[1];else if(m=/^money(?: hack)? (on|off)$/.exec(p))state.money=m[1];else{$('reply').textContent='UNKNOWN COMMAND.';return;}
- values();$('reply').textContent='OK.';
+ if(m=/^sv_cheats ([01])$/.exec(p))state.cheats=+m[1];else if(m=/^god(?: mode)? ([01])$/.exec(p))state.god=+m[1];else if(m=/^money(?: hack)? (on|off)$/.exec(p))state.money=m[1];else if(m=/^noclip ([01])$/.exec(p))state.noclip=+m[1];else if(p==='noclip')state.noclip=1-state.noclip;else{$('reply').textContent='UNKNOWN COMMAND.';return;}
+ renderFlags();values();$('reply').textContent='OK.';
 };
 $('loadNow').onclick=launch;
 document.addEventListener('keydown',e=>{if(e.repeat||e.isComposing)return;unlock();

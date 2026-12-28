@@ -4,4 +4,4 @@
 
 A browser-native C64 tribute: Turbo Loader, drawn pixels on a 16-color palette, border sprites, mirrored DYCP scrolltext, a three-layer starfield, bass-driven rasterbars, and an original synthesized chip loop. This is a fictional cracktro, not a C64 binary or console emulator.
 
-Space or LOAD boots the disk. After the patch message, use the trainer or open the fictional console with ~. Sound and picture motion are individually switchable. Touch devices can use the on-screen controls.
+Space or LOAD boots the disk. After the patch message, toggle Money Hack, God Mode and Noclip in the trainer or in the fictional console (~). Sound and picture motion are individually switchable. Touch devices can use the on-screen controls.
