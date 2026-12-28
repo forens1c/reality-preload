@@ -105,7 +105,6 @@ $('sound').onclick=()=>{
  soundWanted=true;audioFailed=false;
  if(phase==='turbo')unlock();else syncMusic();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMusic();else if(soundWanted)syncMusic();});
 function setPauseLabel(){$('motion').textContent=reduced?'BILD WEITER':'BILD PAUSE';$('motion').setAttribute('aria-pressed',String(reduced));}
 frozen=pauseFrom;
 $('motion').onclick=()=>{const now=performance.now();if(!reduced){frozen=now-motionOffset;pauseFrom=now;}else motionOffset+=now-pauseFrom;reduced=!reduced;setPauseLabel();};setPauseLabel();

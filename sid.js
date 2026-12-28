@@ -50,14 +50,16 @@ const seq=Array.from({length:END},(_,pos)=>{
  }
  let d=silent;
  const kick=slot===0||slot===8||mode===2&&slot===14,snare=slot===4||slot===12,hat=slot%2===0;
- if(kick&&k<4)d=[3,[154,100,66,50][k],[.71,.56,.4,.22][k],.5,0,0,0,0,0];
+ const fill=(bar===11||bar===19)&&slot>=12&&[12,14,15].includes(slot);
+ if(fill&&k<3)d=[4,0,[slot===15?.61:.51,.33,.16][k],.5,0,0,0,0,0];
+ else if(kick&&k<4)d=[3,[154,100,66,50][k],[.71,.56,.4,.22][k],.5,0,0,0,0,0];
  else if(snare&&k<3&&mode!==3)d=[4,0,[.48,.29,.12][k],.5,0,0,0,0,0];
  else if(hat&&k===0&&mode!==3)d=[5,0,.19,.5,0,0,0,0,0];
  else if(mode!==3||slot%2===0)d=[1,noteHz(c.tones[(at+(mode===2?slot:0))%4]+(mode===2&&k>=3?12:0)),mode===0?.19:.14,.23,0,0,0,0,0];
  return [a,b,d];
 });
 let ctx,node,master,ready,running=false,interval,frameReq;
-let cursor=0,count=0,base=0,beatQueue=[],lastBeat=-Infinity, generation=0, request=0;
+let count=0,base=0,beatQueue=[],lastBeat=-Infinity, generation=0, request=0, resetGate=null;
 const events=new EventTarget();
 function prepare(){
  if(!ctx){
@@ -67,7 +69,7 @@ function prepare(){
  }
  // Call resume synchronously from the user's gesture, before awaiting the worklet.
  const resumed=ctx.resume();
- if(!ready)ready=ctx.audioWorklet.addModule('./sid-chip.js?v=pal1').then(()=>{
+ if(!ready)ready=ctx.audioWorklet.addModule('./sid-chip.js?v=pal2').then(()=>{
   node=new AudioWorkletNode(ctx,'reality-pal-chip',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});node.connect(master);
  }).catch(e=>{ready=null;throw e;});
  return Promise.all([resumed,ready]);
@@ -76,32 +78,44 @@ function posAt(i){return i<END?i:LOOP+(i-END)%(END-LOOP);}
 function queue(){
  if(!running)return;const now=ctx.currentTime,items=[];
  if(base+count*TICK<now-.06) count=Math.max(count,Math.ceil((now+.02-base)/TICK));
- while(base+count*TICK<now+.22){
-  const pos=posAt(cursor+count),time=base+count*TICK;
+ const ahead=document.hidden?1.5:.22;
+ if(document.hidden)while(beatQueue.length&&beatQueue[0].time<heard()-.1)beatQueue.shift();
+ while(base+count*TICK<now+ahead){
+  const pos=posAt(count),time=base+count*TICK;
   items.push([Math.round(time*ctx.sampleRate),...seq[pos]]);
   if(pos%24===0)beatQueue.push({time,beat:(pos%BAR)/24,bar:Math.floor(pos/BAR)+1,bpm:BPM});
   count++;
  }
  if(items.length)node.port.postMessage({type:'ticks',items});
 }
+const heard=()=>ctx.currentTime-(ctx.outputLatency||0);
+document.addEventListener('visibilitychange',queue);
 function monitor(){
- if(!running)return;const time=ctx.currentTime;
- while(beatQueue.length&&beatQueue[0].time<=time){const beat=beatQueue.shift();lastBeat=beat.time;events.dispatchEvent(new CustomEvent('beat',{detail:beat}));document.dispatchEvent(new CustomEvent('reality:beat',{detail:beat}));}
+ if(!running)return;const time=heard();
+ while(beatQueue.length&&beatQueue[0].time<=time){const beat=beatQueue.shift();if(time-beat.time>.1)continue;lastBeat=beat.time;events.dispatchEvent(new CustomEvent('beat',{detail:beat}));document.dispatchEvent(new CustomEvent('reality:beat',{detail:beat}));}
  frameReq=requestAnimationFrame(monitor);
 }
 async function play(){
  const wanted=++request;const token=generation;
- await prepare();if(wanted!==request||token!==generation||running)return;
+ await prepare();if(resetGate)await resetGate;if(wanted!==request||token!==generation||running)return;
  if(count===0)base=ctx.currentTime+.04;
- running=true;master.gain.setTargetAtTime(.35,ctx.currentTime,.009);queue();interval=setInterval(queue,28);monitor();
+ running=true;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.35,ctx.currentTime,.009);queue();interval=setInterval(queue,28);monitor();
 }
 function pause(){
- ++request;if(!ctx)return;
- running=false;clearInterval(interval);cancelAnimationFrame(frameReq);ctx.suspend().catch(()=>{});
+ const id=++request;if(!ctx)return;
+ running=false;clearInterval(interval);cancelAnimationFrame(frameReq);
+ master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.008);
+ setTimeout(()=>{if(id===request)ctx.suspend().catch(()=>{});},50);
 }
 function stop(){
- ++generation;pause();count=0;cursor=0;base=0;lastBeat=-Infinity;beatQueue=[];if(node)node.port.postMessage({type:'reset'});
+ const token=++generation;pause();count=0;base=0;lastBeat=-Infinity;beatQueue=[];
+ if(!ctx)return;
+ const gate=new Promise(resolve=>setTimeout(()=>{
+  if(token===generation&&node)node.port.postMessage({type:'reset'});
+  resolve();
+ },50));
+ resetGate=gate;gate.then(()=>{if(resetGate===gate)resetGate=null;});
 }
-function envelope(){if(!running||!ctx||!Number.isFinite(lastBeat))return 0;return Math.pow(Math.max(0,1-(ctx.currentTime-lastBeat)/.48),2.6);}
+function envelope(){if(!running||!ctx||!Number.isFinite(lastBeat))return 0;return Math.pow(Math.min(1,Math.max(0,1-(heard()-lastBeat)/.48)),2.6);}
 window.realitySID={prepare,play,pause,stop,events,envelope,get playing(){return running;}};
 })();

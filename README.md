@@ -11,3 +11,5 @@ Space or LOAD boots the disk. After the patch message, toggle Money Hack, God Mo
 125 BPM; 50 tracker ticks/s, six ticks per sixteenth, in A minor. Three synthesized voices (bass, lead, and a time-shared arpeggio/percussion channel), with no samples or libraries. The 4-bar intro plays once; main theme (8 bars), variation (8 bars) and break (4 bars) form the 38.4-second loop. The first pass is 46.08 seconds.
 
 `window.realitySID.play()`, `pause()`, and `stop()` start/resume, freeze, and reset playback respectively. Call play from a user gesture. The player dispatches `reality:beat` on `document` and `beat` on `window.realitySID.events` with `detail: { time, beat, bar, bpm }` (`time` uses the Web Audio clock; beat is zero-based, bar one-based). The raster effect uses the player's beat envelope.
+
+PAL Cut 2 adds latency-aware beat dispatch, a 1.5-second background queue, fade-out on pause/stop, and snare fills in bars 12 and 20. Background playback can still be suspended by the operating system.
